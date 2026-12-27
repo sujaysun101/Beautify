@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback } from 'react';
-import { Steps, Card, Button, Progress, Typography, Space } from 'antd';
+import { Steps, Card, Button, Progress, Typography, Alert } from 'antd';
 import { CheckCircleOutlined, LoadingOutlined } from '@ant-design/icons';
 import { useAuth } from '../../hooks/useAuth';
 import IntroductionStep from './steps/IntroductionStep';
@@ -7,7 +7,6 @@ import PhotoUploadStep from './steps/PhotoUploadStep';
 import MedicalBackgroundStep from './steps/MedicalBackgroundStep';
 import LifestyleAssessmentStep from './steps/LifestyleAssessmentStep';
 import SkinSpecificQuestionsStep from './steps/SkinSpecificQuestionsStep';
-import ProcessingStep from './steps/ProcessingStep';
 import ResultsStep from './steps/ResultsStep';
 import { supabase } from '../../config/supabase';
 import './SkinQuiz.css';
@@ -26,6 +25,8 @@ const SkinQuiz = () => {
   });
   const [loading, setLoading] = useState(false);
   const [quizId, setQuizId] = useState(null);
+  const [localOnly, setLocalOnly] = useState(false);
+  const [saveFailed, setSaveFailed] = useState(false);
   const { user } = useAuth();
 
   const steps = [
@@ -54,12 +55,6 @@ const SkinQuiz = () => {
       title: 'Skin Care',
       description: 'Current Routine',
       component: SkinSpecificQuestionsStep
-    },
-    {
-      title: 'Analysis',
-      description: 'AI Processing',
-      icon: <LoadingOutlined />,
-      component: ProcessingStep
     },
     {
       title: 'Results',
@@ -97,13 +92,16 @@ const SkinQuiz = () => {
   }, [user, quizId, initializeQuiz]);
 
   const saveQuizData = async (stepData, stepName) => {
-    if (!quizId) return;
+    const updatedData = { ...quizData, [stepName]: stepData };
+    setQuizData(updatedData);
+    if (localOnly) return;
+    if (!quizId) {
+      setSaveFailed(true);
+      return;
+    }
 
     try {
-      const updatedData = { ...quizData, [stepName]: stepData };
-      setQuizData(updatedData);
-
-      await supabase
+      const { error } = await supabase
         .from('skin_quiz_sessions')
         .update({
           quiz_data: updatedData,
@@ -111,7 +109,9 @@ const SkinQuiz = () => {
           updated_at: new Date().toISOString()
         })
         .eq('id', quizId);
+      setSaveFailed(Boolean(error));
     } catch (error) {
+      setSaveFailed(true);
       console.error('Error saving quiz data:', error);
     }
   };
@@ -134,7 +134,13 @@ const SkinQuiz = () => {
 
   const handlePrevious = () => {
     if (currentStep > 0) {
-      setCurrentStep(currentStep - 1);
+      if (localOnly && currentStep === steps.length - 2) {
+        setQuizData(previous => ({ ...previous, skinConcerns: {} }));
+        setLocalOnly(false);
+        setCurrentStep(0);
+      } else {
+        setCurrentStep(currentStep - 1);
+      }
     }
   };
 
@@ -146,7 +152,7 @@ const SkinQuiz = () => {
       <div className="quiz-header">
         <Title level={2}>SkinIQ Assessment</Title>
         <Text type="secondary">
-          Get personalized skincare recommendations powered by AI
+          Build a starter routine from your skin type and concerns.
         </Text>
         <Progress 
           percent={progressPercent} 
@@ -172,6 +178,16 @@ const SkinQuiz = () => {
         </div>
 
         <div className="quiz-content">
+          {currentStep === 0 && (
+            <Card title="Quick routine" style={{ marginBottom: 16 }}>
+              <p>Skip photos and medical history. Your answers stay in this tab.</p>
+              <Button type="primary" onClick={() => {
+                setLocalOnly(true);
+                setCurrentStep(steps.length - 2);
+              }}>Start with skin type</Button>
+            </Card>
+          )}
+          {saveFailed && !localOnly && <Alert type="warning" message="Changes may only be available in this tab. Download your plan before leaving." />}
           <Card className="step-card">
             <CurrentStepComponent
               data={quizData}

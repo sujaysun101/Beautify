@@ -16,17 +16,15 @@ const IntroductionStep = ({ onNext }) => {
   const canProceed = consent && privacyConsent && dataConsent;
 
   const features = [
-    'AI-powered skin analysis using advanced computer vision',
-    'Personalized product recommendations based on your unique skin profile',
-    'Secure and private handling of your photos and personal information',
-    'Progress tracking to monitor your skin health over time',
-    'Evidence-based recommendations from dermatological research'
+    'Morning and evening routine based on your skin type and concerns',
+    'Downloadable checklist and weekly check-in',
+    'The full questionnaire saves photos and personal information to your account. Use Quick routine above to skip these steps.'
   ];
 
   const disclaimers = [
     'This assessment is for informational purposes only and is not a substitute for professional medical advice',
     'Always consult with a qualified dermatologist for serious skin concerns',
-    'Results may vary and are based on the information and photos you provide',
+    'Photos and health history are excluded from the routine calculation',
     'We do not diagnose medical conditions - we provide skincare guidance only'
   ];
 
@@ -77,9 +75,9 @@ const IntroductionStep = ({ onNext }) => {
             <div className="process-step">
               <div className="step-number">3</div>
               <div className="step-content">
-                <Text strong>AI Analysis</Text>
+                <Text strong>Skin profile</Text>
                 <br />
-                <Text type="secondary">Our AI analyzes your skin and creates a personalized profile</Text>
+                <Text type="secondary">Choose your skin type and concerns</Text>
               </div>
             </div>
             <div className="process-step">
