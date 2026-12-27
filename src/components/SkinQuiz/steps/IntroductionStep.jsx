@@ -37,9 +37,8 @@ const IntroductionStep = ({ onNext }) => {
             Welcome to SkinIQ Assessment
           </Title>
           <Paragraph type="secondary">
-            Get personalized skincare recommendations powered by artificial intelligence. 
-            Our advanced analysis will help you understand your skin better and find the 
-            products that work best for you.
+            Choose a quick routine or save a full questionnaire to your account.
+            Both paths use your reported skin type and concerns to suggest a routine.
           </Paragraph>
         </div>
 
@@ -129,7 +128,7 @@ const IntroductionStep = ({ onNext }) => {
               <Text strong>I consent to the collection and processing of my photos and data</Text>
               <br />
               <Text type="secondary" style={{ fontSize: '12px' }}>
-                Your photos and personal information will be securely stored and used only for analysis.
+                The full questionnaire saves your photos and answers to your account.
               </Text>
             </Checkbox>
 
