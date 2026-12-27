@@ -25,8 +25,9 @@ function makeRoutine({ skinType, concerns = [] }) {
 }
 
 export default function ResultsStep({ data, onPrevious }) {
-  const { skinType, concerns = [] } = data.skinConcerns;
-  const plan = makeRoutine(data.skinConcerns);
+  const { skinType, primaryConcern, concerns: selected = [] } = data.skinConcerns;
+  const concerns = [...new Set([primaryConcern, ...selected].filter(Boolean))];
+  const plan = makeRoutine({ skinType, concerns });
   const summary = [skinType, ...concerns].filter(Boolean).join(' · ');
 
   function download() {
