@@ -4,7 +4,7 @@ import { InfoCircleOutlined, SafetyCertificateOutlined, EyeOutlined } from '@ant
 
 const { Title, Text, Paragraph } = Typography;
 
-const IntroductionStep = ({ onNext }) => {
+const IntroductionStep = ({ onNext, loading }) => {
   const [consent, setConsent] = useState(false);
   const [privacyConsent, setPrivacyConsent] = useState(false);
   const [dataConsent, setDataConsent] = useState(false);
@@ -139,7 +139,7 @@ const IntroductionStep = ({ onNext }) => {
               <Text strong>I agree to the privacy policy and data usage terms</Text>
               <br />
               <Text type="secondary" style={{ fontSize: '12px' }}>
-                We may use anonymized data to improve our AI models and recommendations.
+                You can use Quick routine without saving a questionnaire to your account.
               </Text>
             </Checkbox>
           </Space>
@@ -150,7 +150,8 @@ const IntroductionStep = ({ onNext }) => {
             type="primary"
             size="large"
             onClick={handleNext}
-            disabled={!canProceed}
+            loading={loading}
+            disabled={!canProceed || loading}
             style={{
               background: canProceed ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' : undefined,
               border: 'none',

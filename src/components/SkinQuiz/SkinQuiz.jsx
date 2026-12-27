@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState } from 'react';
 import { Steps, Card, Button, Progress, Typography, Alert } from 'antd';
 import { CheckCircleOutlined, LoadingOutlined } from '@ant-design/icons';
 import { useAuth } from '../../hooks/useAuth';
@@ -63,44 +63,33 @@ const SkinQuiz = () => {
     }
   ];
 
-  const initializeQuiz = useCallback(async () => {
-    try {
-      const { data, error } = await supabase
-        .from('skin_quiz_sessions')
-        .insert([
-          {
-            user_id: user.id,
-            status: 'started',
-            created_at: new Date().toISOString()
-          }
-        ])
-        .select()
-        .single();
-
-      if (error) throw error;
-      setQuizId(data.id);
-    } catch (error) {
-      console.error('Error initializing quiz:', error);
-    }
-  }, [user]);
-
-  // Initialize quiz session
-  useEffect(() => {
-    if (user && !quizId) {
-      initializeQuiz();
-    }
-  }, [user, quizId, initializeQuiz]);
-
   const saveQuizData = async (stepData, stepName) => {
     const updatedData = { ...quizData, [stepName]: stepData };
     setQuizData(updatedData);
     if (localOnly) return;
-    if (!quizId) {
+    if (!user) {
       setSaveFailed(true);
       return;
     }
 
     try {
+      if (!quizId) {
+        const { data, error } = await supabase
+          .from('skin_quiz_sessions')
+          .insert({
+            user_id: user.id,
+            status: 'started',
+            created_at: new Date().toISOString(),
+            quiz_data: updatedData,
+            current_step: currentStep
+          })
+          .select('id')
+          .single();
+        if (error) throw error;
+        setQuizId(data.id);
+        setSaveFailed(false);
+        return;
+      }
       const { error } = await supabase
         .from('skin_quiz_sessions')
         .update({
@@ -181,7 +170,7 @@ const SkinQuiz = () => {
           {currentStep === 0 && (
             <Card title="Quick routine" style={{ marginBottom: 16 }}>
               <p>Skip photos and medical history. Your answers stay in this tab.</p>
-              <Button type="primary" onClick={() => {
+              <Button type="primary" disabled={loading} onClick={() => {
                 setLocalOnly(true);
                 setCurrentStep(steps.length - 2);
               }}>Start with skin type</Button>
