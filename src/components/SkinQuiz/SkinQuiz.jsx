@@ -134,7 +134,9 @@ const SkinQuiz = () => {
   };
 
   const CurrentStepComponent = steps[currentStep].component;
-  const progressPercent = ((currentStep + 1) / steps.length) * 100;
+  const visibleSteps = localOnly ? steps.slice(-2) : steps;
+  const visibleIndex = currentStep - (steps.length - visibleSteps.length);
+  const progressPercent = ((visibleIndex + 1) / visibleSteps.length) * 100;
 
   return (
     <div className="skin-quiz">
@@ -154,14 +156,14 @@ const SkinQuiz = () => {
         <div className="quiz-sidebar">
           <Steps
             direction="vertical"
-            current={currentStep}
+            current={visibleIndex}
             size="small"
-            items={steps.map((step, index) => ({
+            items={visibleSteps.map((step, index) => ({
               title: step.title,
               description: step.description,
-              icon: index === currentStep && loading ? <LoadingOutlined /> : step.icon,
-              status: index < currentStep ? 'finish' : 
-                     index === currentStep ? 'process' : 'wait'
+              icon: index === visibleIndex && loading ? <LoadingOutlined /> : step.icon,
+              status: index < visibleIndex ? 'finish' :
+                     index === visibleIndex ? 'process' : 'wait'
             }))}
           />
         </div>
