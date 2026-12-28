@@ -218,7 +218,7 @@ const SkinSpecificQuestionsStep = ({ data, onNext, onPrevious }) => {
             </Row>
 
             <Form.Item
-              name="currentProducts"
+              name="productNames"
               label="Please list specific products you're currently using (brand and product name):"
             >
               <TextArea 

@@ -1,4 +1,4 @@
-import React, { useReducer, useEffect } from 'react';
+import React, { useCallback, useReducer, useEffect } from 'react';
 import { message } from 'antd';
 import { AuthContext } from './authContext';
 import { supabase, authConfig } from '../config/supabase';
@@ -161,9 +161,9 @@ const AuthProvider = ({ children }) => {
     };
   }, []);
 
-  const clearError = () => {
+  const clearError = useCallback(() => {
     dispatch({ type: AUTH_ACTIONS.CLEAR_ERROR });
-  };
+  }, []);
 
   const login = async (email, password) => {
     dispatch({ type: AUTH_ACTIONS.AUTH_REQUEST });

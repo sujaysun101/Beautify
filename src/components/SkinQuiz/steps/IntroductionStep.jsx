@@ -4,7 +4,7 @@ import { InfoCircleOutlined, SafetyCertificateOutlined, EyeOutlined } from '@ant
 
 const { Title, Text, Paragraph } = Typography;
 
-const IntroductionStep = ({ onNext }) => {
+const IntroductionStep = ({ onNext, loading }) => {
   const [consent, setConsent] = useState(false);
   const [privacyConsent, setPrivacyConsent] = useState(false);
   const [dataConsent, setDataConsent] = useState(false);
@@ -16,17 +16,15 @@ const IntroductionStep = ({ onNext }) => {
   const canProceed = consent && privacyConsent && dataConsent;
 
   const features = [
-    'AI-powered skin analysis using advanced computer vision',
-    'Personalized product recommendations based on your unique skin profile',
-    'Secure and private handling of your photos and personal information',
-    'Progress tracking to monitor your skin health over time',
-    'Evidence-based recommendations from dermatological research'
+    'Morning and evening routine based on your skin type and concerns',
+    'Downloadable checklist and weekly check-in',
+    'The full questionnaire saves photos and personal information to your account. Use Quick routine above to skip these steps.'
   ];
 
   const disclaimers = [
     'This assessment is for informational purposes only and is not a substitute for professional medical advice',
     'Always consult with a qualified dermatologist for serious skin concerns',
-    'Results may vary and are based on the information and photos you provide',
+    'Photos and health history are excluded from the routine calculation',
     'We do not diagnose medical conditions - we provide skincare guidance only'
   ];
 
@@ -39,9 +37,8 @@ const IntroductionStep = ({ onNext }) => {
             Welcome to SkinIQ Assessment
           </Title>
           <Paragraph type="secondary">
-            Get personalized skincare recommendations powered by artificial intelligence. 
-            Our advanced analysis will help you understand your skin better and find the 
-            products that work best for you.
+            Choose a quick routine or save a full questionnaire to your account.
+            Both paths use your reported skin type and concerns to suggest a routine.
           </Paragraph>
         </div>
 
@@ -77,9 +74,9 @@ const IntroductionStep = ({ onNext }) => {
             <div className="process-step">
               <div className="step-number">3</div>
               <div className="step-content">
-                <Text strong>AI Analysis</Text>
+                <Text strong>Skin profile</Text>
                 <br />
-                <Text type="secondary">Our AI analyzes your skin and creates a personalized profile</Text>
+                <Text type="secondary">Choose your skin type and concerns</Text>
               </div>
             </div>
             <div className="process-step">
@@ -131,7 +128,7 @@ const IntroductionStep = ({ onNext }) => {
               <Text strong>I consent to the collection and processing of my photos and data</Text>
               <br />
               <Text type="secondary" style={{ fontSize: '12px' }}>
-                Your photos and personal information will be securely stored and used only for analysis.
+                The full questionnaire saves your photos and answers to your account.
               </Text>
             </Checkbox>
 
@@ -142,7 +139,7 @@ const IntroductionStep = ({ onNext }) => {
               <Text strong>I agree to the privacy policy and data usage terms</Text>
               <br />
               <Text type="secondary" style={{ fontSize: '12px' }}>
-                We may use anonymized data to improve our AI models and recommendations.
+                You can use Quick routine without saving a questionnaire to your account.
               </Text>
             </Checkbox>
           </Space>
@@ -153,7 +150,8 @@ const IntroductionStep = ({ onNext }) => {
             type="primary"
             size="large"
             onClick={handleNext}
-            disabled={!canProceed}
+            loading={loading}
+            disabled={!canProceed || loading}
             style={{
               background: canProceed ? 'linear-gradient(135deg, #667eea 0%, #764ba2 100%)' : undefined,
               border: 'none',
