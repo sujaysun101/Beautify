@@ -1,0 +1,8 @@
+global:
+  scrape_interval: 15s
+
+scrape_configs:
+  - job_name: beautify-skiniq
+    static_configs:
+      - targets: ["beautify-api:8090"]
+    metrics_path: /metrics

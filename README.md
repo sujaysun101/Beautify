@@ -5,9 +5,16 @@ Beautify is a React + Vite skincare product experience centered on `SkinIQ`, a g
 ## What is in the repo
 
 - Public marketing pages for the Beautify product story
-- Auth flows backed by Supabase
-- Protected dashboard and SkinIQ assessment routes
-- Supabase schema for quiz sessions, results, progress, products, and feedback
+- Auth flows and protected dashboard / SkinIQ assessment routes
+- Standalone **PostgreSQL 17** migration (`db/schema.sql`, replacing managed Supabase)
+- **Python 3.13** SkinIQ intake validator (`api/skiniq.py`) & unit tests (`tests/test_skiniq.py`)
+- Terraform, Prometheus config, and k6 smoke test (`infra/`, `monitoring/`, `loadtest/`)
+
+Verify the Python validator:
+
+```bash
+python -B -m unittest discover -s tests -p "test_skiniq.py"
+```
 
 ## Local setup
 
